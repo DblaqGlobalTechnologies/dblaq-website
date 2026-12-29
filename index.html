@@ -199,7 +199,7 @@ mark{background:rgba(255,162,77,.3);color:inherit;border-radius:3px}
 <div class="cta" style="margin:0"><button class="btn p" id="ca">Accept All</button><button class="btn" id="cr">Reject Non-Essential</button><button class="btn" id="cm">Manage Preferences</button></div></div></div>
 
 <script>
-const siteConfig={companyName:"Dblaq Global Technologies Ltd",whatsappNumber:"2349052850423",calendlyUrl:"",formEndpoint:"",analytics:{googleAnalyticsId:"",metaPixelId:""}};
+const siteConfig={companyName:"Dblaq Global Technologies Ltd",whatsappNumber:"2349052850423",calendlyUrl:"",formEndpoint:"",analytics:{googleAnalyticsId:"G-H650P509VK",metaPixelId:""}};
 const SERVICES=[["🎯", "Meta & TikTok Campaigns", "Facebook, Instagram and TikTok campaigns built to reach buyers.", ["Feed, stories and reels campaign setup", "TikTok campaigns with short-form creative direction", "Audience targeting and retargeting", "Pixel tracking and clear reporting"]], ["📈", "Media Buying, Testing & Optimisation", "Budgets bought carefully, tested constantly and improved weekly.", ["Media planning across the right platforms", "Structured testing of audiences, creatives and offers", "Weekly optimisation toward what performs", "Controlled scaling of winning campaigns"]], ["✍️", "Ad Copy", "Words that stop the scroll and move people to act.", ["Hooks, headlines and body copy for your offer", "Multiple angles ready for testing", "Platform-specific copy for Meta, TikTok and Google", "Calls to action matched to your next step"]], ["🎨", "Creative & AI Video", "Ad creative and AI video built to be tested and improved.", ["AI video creation for ads, promos and explainers", "Ad creatives and static designs", "UGC-style and short-form video", "Landing page design and copywriting"]], ["🔎", "SEO", "Search visibility that brings in qualified traffic.", ["Technical audit and fixes", "Keyword research based on buying intent", "On-page optimisation and content planning", "Link building and local SEO"]], ["⚙️", "Marketing Automation", "Follow-up that runs on its own, so leads are not lost.", ["CRM setup and pipeline automation", "Email and WhatsApp follow-up sequences", "Lead nurturing based on behavior", "Customer journeys that drive repeat business"]]];
 const STEPS=[["Discover","Understand your business, goals, audience, and current performance."],["Strategize","Develop a data-driven growth and media buying strategy."],["Build","Create campaigns, creatives, landing pages, tracking, and funnels."],["Launch","Deploy campaigns across the right platforms."],["Optimize","Analyze data and continuously improve performance."],["Scale","Increase investment in winning channels and campaigns."]];
 const PROJECTS=[{"t": "Ad Copy for Skincare Brand", "cat": "Ad Copy", "tags": ["Facebook ad", "Skincare"], "img": "assets/f9e6f6472d3b91.jpg", "w": 800, "h": 925, "alt": "Facebook ad copy for a skincare brand"}, {"t": "AI Video Creative", "cat": "Creative & AI Video", "tags": ["AI video", "Vertical video"], "vid": "assets/dc37ddae02b978.mp4", "poster": "assets/1b55cf138117a6.jpg", "w": 360, "h": 640}, {"t": "SEO", "cat": "SEO", "tags": ["Analytics dashboard"], "img": "assets/c3a7829758be7b.jpg", "w": 900, "h": 578, "alt": "SEO analytics dashboard"}, {"t": "Real Estate Automation", "cat": "Marketing Automation", "tags": ["CRM", "Real estate"], "img": "assets/824ac253fff336.jpg", "w": 900, "h": 405, "alt": "CRM property pipeline for real estate automation"}];
@@ -233,6 +233,11 @@ const wa=siteConfig.whatsappNumber?`https://wa.me/${siteConfig.whatsappNumber}?t
 $$("[data-wa]").forEach(a=>{a.href=wa;if(siteConfig.whatsappNumber){a.target="_blank";a.rel="noopener"}a.addEventListener("click",()=>track("whatsapp_click"))});
 $$("[data-cal]").forEach(a=>{if(siteConfig.calendlyUrl){a.href=siteConfig.calendlyUrl;a.target="_blank";a.rel="noopener"}a.addEventListener("click",()=>track("cta_click",{label:a.textContent.trim()}))});
 
+$$('a[href="#contact"]').forEach(a=>a.addEventListener('click',()=>track('contact_click',{placement:a.closest('nav')?'navigation':a.closest('footer')?'footer':'page'})));
+$$('footer a').forEach(a=>{
+ const eventName=a.href.startsWith('https://wa.me/')?'whatsapp_click':a.href.startsWith('mailto:')?'email_click':a.href.startsWith('https://www.instagram.com/')?'instagram_click':null;
+ if(eventName)a.addEventListener('click',()=>track(eventName,{placement:'footer'}));
+});
 const sm=$("#sm"),si=$("#si"),sr=$("#sr");
 const IDX=[...SERVICES.map(s=>({t:s[1],k:"Service",h:"#services"})),...PROJECTS.map(p=>({t:p.t,k:"Project",h:"#work"}))];
 const openS=()=>{sm.classList.add("o");si.value="";rs("");si.focus()},closeS=()=>sm.classList.remove("o");
@@ -243,11 +248,11 @@ $("#so").onclick=openS;si.oninput=()=>rs(si.value);sr.onclick=e=>{if(e.target.cl
 sm.onclick=e=>{if(e.target===sm)closeS()};
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openS()}if(e.key==="Escape")closeS()});
 
-$("#nf").addEventListener("submit",e=>{e.preventDefault();const i=e.target.email,m=$("#nm");if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value)){m.textContent="Enter a valid email.";return}m.style.color="#86EFAC";m.textContent="Subscribed. Thank you!";i.value="";track("newsletter_subscribe")});
+$("#nf").addEventListener("submit",e=>{e.preventDefault();const i=e.target.email,m=$("#nm");if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value)){m.textContent="Enter a valid email.";return}m.style.color="#86EFAC";m.textContent="Subscribed. Thank you!";i.value="";track("newsletter_attempt")});
 
 const ck=$("#ck");
 function consent(a,m,p){store.set("ck-a",a?"1":"0");store.set("ck-m",m?"1":"0");store.set("ck-p",p?"1":"0");store.set("ck-d","1");ck.classList.remove("o");load()}
-function load(){const id=siteConfig.analytics.googleAnalyticsId;if(store.get("ck-a")==="1"&&id&&!window.gtag){const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",id)}}
+function load(){const id=siteConfig.analytics.googleAnalyticsId;if(store.get("ck-a")==="1"&&id&&!window.gtag){const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",id)}}
 if(!store.get("ck-d"))ck.classList.add("o");else load();
 $("#ca").onclick=()=>consent(1,1,1);$("#cr").onclick=()=>consent(0,0,0);
 $("#cm").onclick=function(){const p=$("#cp");if(p.style.display==="none"){p.style.display="block";this.textContent="Save Preferences"}else consent($("#c-a").checked,$("#c-m").checked,$("#c-p").checked)};
